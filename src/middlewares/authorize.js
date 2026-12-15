@@ -1,0 +1,1 @@
+'use strict'; const AppError=require('../utils/AppError'); module.exports=(...roles)=>(req,res,next)=>!req.user?next(new AppError('Authentication is required',401,'AUTH_REQUIRED')):roles.includes(req.user.role)?next():next(new AppError('Permission denied',403,'FORBIDDEN'));

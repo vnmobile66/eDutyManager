@@ -1,0 +1,1 @@
+'use strict'; const express=require('express');const validator=require('../validators/auth.validator');function createAuthRoutes({controller,rateLimiter}){const r=express.Router();r.post('/zalo',rateLimiter,validator,controller.zaloLogin);return r;}module.exports={createAuthRoutes};

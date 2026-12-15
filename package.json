@@ -1,0 +1,28 @@
+{
+  "name": "duty-roster-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Serverless REST API for the internal duty roster.",
+  "main": "app.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "nodemon server.js",
+    "start": "node server.js",
+    "test": "node --test",
+    "seed:admin": "node scripts/bootstrapAdmin.js",
+    "seed:test-users": "node scripts/seedTestUsers.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^4.21.2",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.19.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10"
+  }
+}

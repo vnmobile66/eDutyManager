@@ -1,0 +1,1 @@
+'use strict'; const AppError=require('../utils/AppError'); module.exports=(req,res,next)=>{if(!req.body||typeof req.body!=='object')return next(new AppError('Invalid request body',400,'VALIDATION_ERROR'));next();};
