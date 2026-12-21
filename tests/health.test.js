@@ -7,7 +7,8 @@ const { createApp } = require('../src/appFactory');
 
 const config = {
   corsOrigins: [],
-  mongoUri: 'mongodb+srv://tphuc7891_db_user:P123456789vn@clusterantt.mkneema.mongodb.net/'
+  // The live endpoint must not connect. Never place an Atlas URI in test source.
+  mongoUri: 'mongodb://127.0.0.1:27099/duty-roster-test'
 };
 
 async function request(app, path) {

@@ -10,6 +10,7 @@ const errorHandler = require('./middlewares/errorHandler');
 const createHealthRouter = require('./routes/health.routes');
 const AppError = require('./utils/AppError');
 const User = require('./models/User'); const { createAuthService } = require('./services/auth.service'); const { createZaloIdentityProvider } = require('./services/zaloIdentityProvider'); const { createZaloAuthService } = require('./services/zaloAuthService'); const { createUserService } = require('./services/user.service'); const { createAuthenticate } = require('./middlewares/authenticate'); const { createRateLimiter } = require('./middlewares/rateLimiter'); const { createAuthController } = require('./controllers/auth.controller'); const { createUserController } = require('./controllers/user.controller'); const { createAuthRoutes } = require('./routes/auth.routes'); const { createAdminRoutes } = require('./routes/admin.routes');
+const Schedule = require('./models/Schedule'); const { createScheduleService } = require('./services/schedule.service'); const { createScheduleController } = require('./controllers/schedule.controller'); const { createScheduleRoutes } = require('./routes/schedule.routes');
 
 function createCorsOptions(config) {
   return {
@@ -29,11 +30,13 @@ function createApp({ config, dependencies = {} }) {
   app.use(helmet());
   app.use(cors(createCorsOptions(config)));
   app.use(express.json({ limit: JSON_BODY_LIMIT }));
-  const userModel=dependencies.User||User, authService=dependencies.authService||createAuthService({config});
+  const userModel=dependencies.User||User, scheduleModel=dependencies.Schedule||Schedule, authService=dependencies.authService||createAuthService({config});
   const zaloAuthService=dependencies.zaloAuthService||createZaloAuthService({config,User:userModel,identityProvider:dependencies.identityProvider||createZaloIdentityProvider({config}),authService});
   const authController=createAuthController({zaloAuthService}), userController=createUserController({userService:createUserService({User:userModel})});
+  const scheduleController=createScheduleController({scheduleService:dependencies.scheduleService||createScheduleService({Schedule:scheduleModel,User:userModel,config})});
   app.use(`${API_PREFIX}/auth`,createAuthRoutes({controller:authController,rateLimiter:createRateLimiter({windowMs:config.loginRateWindowMs,max:config.loginRateMax})}));
   app.use(`${API_PREFIX}/admin`,createAdminRoutes({authenticate:createAuthenticate({authService,User:userModel}),controller:userController}));
+  app.use(`${API_PREFIX}/schedules`,createScheduleRoutes({authenticate:createAuthenticate({authService,User:userModel}),controller:scheduleController}));
   app.use(`${API_PREFIX}/health`, createHealthRouter({ config }));
   app.use(notFound);
   app.use(errorHandler);

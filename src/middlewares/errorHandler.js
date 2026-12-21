@@ -1,6 +1,8 @@
 'use strict';
 
 function normalizeError(error) {
+  if (error instanceof SyntaxError && error.status === 400 && 'body' in error) return { statusCode: 400, code: 'VALIDATION_ERROR', message: 'Malformed JSON request body' };
+  if (error.type === 'entity.too.large') return { statusCode: 413, code: 'PAYLOAD_TOO_LARGE', message: 'Request body is too large' };
   if (error.name === 'ValidationError') return { statusCode: 400, code: 'VALIDATION_ERROR', message: 'Validation failed' };
   if (error.code === 11000) return { statusCode: 409, code: 'DUPLICATE_RESOURCE', message: 'A resource with this value already exists' };
   if (error.name === 'CastError') return { statusCode: 400, code: 'VALIDATION_ERROR', message: 'Invalid resource identifier' };

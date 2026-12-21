@@ -2,6 +2,8 @@
 
 Node.js 20+ / Express / Mongoose backend, designed for Vercel Serverless.
 
+See [API.md](API.md) for the implemented API contract and Zalo Mini App integration guide.
+
 ## Setup
 
 1. Copy `.env.example` to `.env` and provide `MONGODB_URI` and `JWT_SECRET`.
