@@ -1,6 +1,6 @@
 # Duty Roster API
 
-Node.js 20+ / Express / Mongoose backend, designed for Vercel Serverless.
+Node.js 20.19+ / Express / Mongoose backend, designed for Vercel Serverless.
 
 See [API.md](API.md) for the implemented API contract and Zalo Mini App integration guide.
 
@@ -9,6 +9,9 @@ See [API.md](API.md) for the implemented API contract and Zalo Mini App integrat
 1. Copy `.env.example` to `.env` and provide `MONGODB_URI` and `JWT_SECRET`.
 2. Run `npm install`.
 3. Run `npm run dev` for local development.
+
+Run `npm test` for the Node.js test suite. The suite uses mocks and does not
+connect to an Atlas production database.
 
 Endpoints:
 

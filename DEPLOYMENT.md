@@ -17,12 +17,13 @@ This guide deploys the existing Express application; it does not provision an Ad
 
 ## 3. Import and configure Vercel
 
-1. Import the GitHub repository in Vercel and keep the Node.js build defaults unless your Vercel project requires an explicit override.
+1. Import the GitHub repository in Vercel. Mongoose 9 requires Node.js 20.19 or newer; use a supported Vercel runtime (22.x, 24.x or 26.x) and keep the `engines.node` value in `package.json` aligned.
 2. Add environment variables separately for Production, Preview and Development as appropriate:
 
 | Variable | Required | Environments | Notes |
 | --- | --- | --- | --- |
 | `NODE_ENV` | Yes | Production=`production`; local development=`development` | Do not enable the bypass outside development. |
+| `PORT` | No | Local only | Defaults to `5000`; Vercel assigns its own port. |
 | `MONGODB_URI` | Yes | Each deployed environment | Use a database-specific Atlas URI. |
 | `JWT_SECRET` | Yes | Each environment | Unique random secret, at least 32 characters. |
 | `JWT_EXPIRES_IN` | No | All | Defaults to `7d`. |
@@ -32,9 +33,8 @@ This guide deploys the existing Express application; it does not provision an Ad
 | `CORS_ORIGINS` | Yes in production | Production/Preview | Comma-separated exact permitted origins; never wildcard in production. |
 | `ZALO_USER_INFO_URL`, `ZALO_IDENTITY_TIMEOUT_MS` | No | All | Defaults target the Zalo identity endpoint and 5000ms. |
 | `AUTH_LOGIN_RATE_WINDOW_MS`, `AUTH_LOGIN_RATE_MAX` | No | All | Login rate-limit settings. |
-| `DUTY_SHIFT_CODES` | No | Legacy only | Not used by the no-shift schedule model. |
 
-`DEV_AUTH_BYPASS`, `DEV_AUTH_BYPASS_KEY`, bootstrap and local test-user variables must not be added to Production or Preview. The app rejects the bypass on Vercel.
+`DEV_AUTH_BYPASS` and `DEV_AUTH_BYPASS_KEY` are local-only. They must not be added to Production or Preview. The app rejects the bypass on Vercel. Bootstrap and local test-user variables are local utilities and must not be configured on Vercel.
 
 ## 4. Deploy and validate
 

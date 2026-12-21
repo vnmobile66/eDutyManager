@@ -16,7 +16,7 @@ async function connectDatabase(mongoUri) {
   }
 
   if (!cache.promise) {
-    cache.promise = mongoose.connect(mongoUri, {
+    const pending = mongoose.connect(mongoUri, {
       serverSelectionTimeoutMS: 5000,
       connectTimeoutMS: 5000,
       socketTimeoutMS: 45000,
@@ -27,10 +27,13 @@ async function connectDatabase(mongoUri) {
       cache.connection = mongooseInstance.connection;
       return cache.connection;
     }).catch((error) => {
-      cache.promise = null;
       cache.connection = null;
       throw error;
     });
+    cache.promise = pending;
+    pending.finally(() => {
+      if (cache.promise === pending) cache.promise = null;
+    }).catch(() => {});
   }
 
   return cache.promise;
