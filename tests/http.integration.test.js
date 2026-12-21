@@ -19,13 +19,13 @@ function request(app, { method = 'GET', path, body, headers = {} }) {
     });
   });
 }
-function fixture() {
+function fixture({ connectDatabase = async () => {} } = {}) {
   const users = [makeUser(ids.admin, 'admin'), makeUser(ids.viewer, 'viewer')];
   const User = { findOne: async ({ zaloUserId }) => users.find((user) => user.zaloUserId === zaloUserId) || null, findById: async (id) => users.find((user) => user._id === String(id)) || null };
   const config = { corsOrigins: [], mongoUri: 'mongodb://127.0.0.1:27099/duty-roster-test', jwtSecret: 'x'.repeat(40), jwtIssuer: 'test', jwtAudience: 'test-client', jwtExpiresIn: '1h', devAuthBypass: false, dutyTimezone: 'Asia/Ho_Chi_Minh', maxStaffPerDay: 5, loginRateWindowMs: 60000, loginRateMax: 2 };
   const authService = createAuthService({ config });
   const scheduleService = { getWeek: async () => ({ weekStart: '2026-12-21', weekEnd: '2026-12-27', timezone: 'Asia/Ho_Chi_Minh', days: [] }), getMine: async () => ({ from: '2026-12-21', to: '2026-12-27', timezone: 'Asia/Ho_Chi_Minh', days: [] }), getDay: async () => ({ status: 'notCreated' }), create: async () => ({ id: 'schedule' }), update: async () => ({ id: 'schedule' }), remove: async () => ({ id: 'schedule' }) };
-  const app = createApp({ config, dependencies: { User, authService, identityProvider: { verifyAccessToken: async (token) => { if (token === 'bad') { const error = new Error('bad'); error.isOperational = true; error.statusCode = 401; throw error; } return { zaloUserId: token }; } }, scheduleService } });
+  const app = createApp({ config, dependencies: { User, authService, connectDatabase, identityProvider: { verifyAccessToken: async (token) => { if (token === 'bad') { const error = new Error('bad'); error.isOperational = true; error.statusCode = 401; throw error; } return { zaloUserId: token }; } }, scheduleService } });
   return { app, authService, users };
 }
 
@@ -53,4 +53,11 @@ test('HTTP integration: stale/invalid JWT is rejected and malformed JSON is a cl
   assert.equal((await request(app, { path: '/api/v1/schedules', headers: { Authorization: `Bearer ${stale}` } })).status, 401);
   const malformed = await new Promise((resolve, reject) => { const server = app.listen(0); server.once('listening', () => { const req = http.request({ hostname: '127.0.0.1', port: server.address().port, path: '/api/v1/auth/zalo', method: 'POST', headers: { 'Content-Type': 'application/json' } }, (res) => { let data = ''; res.on('data', (chunk) => { data += chunk; }); res.on('end', () => server.close(() => resolve({ status: res.statusCode, body: JSON.parse(data) }))); }); req.on('error', reject); req.end('{'); }); });
   assert.equal(malformed.status, 400); assert.equal(malformed.body.error.code, 'VALIDATION_ERROR');
+});
+
+test('HTTP integration: database bootstrap failure is controlled', async () => {
+  const { app } = fixture({ connectDatabase: async () => { throw new Error('connection failed'); } });
+  const response = await request(app, { method: 'POST', path: '/api/v1/auth/zalo', body: { accessToken: 'viewer-zalo' } });
+  assert.equal(response.status, 503);
+  assert.equal(response.body.error.code, 'SERVICE_UNAVAILABLE');
 });
