@@ -5,7 +5,7 @@
   "description": "Serverless REST API for the internal duty roster.",
   "main": "app.js",
   "engines": {
-    "node": ">=20.19.0"
+    "node": "22.x"
   },
   "scripts": {
     "dev": "nodemon server.js",
